@@ -35,6 +35,13 @@
             <version>42.7.15</version>
         </dependency>
 
+
+        <dependency>
+    <groupId>net.sf.jasperreports</groupId>
+        <artifactId>jasperreports</artifactId>
+        <version>6.21.5</version>
+    </dependency>
+
     </dependencies>
 
     <build>

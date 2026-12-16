@@ -22,7 +22,15 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 
+import java.awt.Desktop;
+import java.io.File;
+import java.io.InputStream;
 public class ReportsPanel extends VBox {
 
     private final String NAVY_BLUE = "#10223E";
@@ -71,11 +79,15 @@ public class ReportsPanel extends VBox {
         Button btnRefresh = createActionBtn("🔄 Refresh Data", "#ECEFF4", NAVY_BLUE);
         Button btnPrint = createActionBtn("🖨️ Print Report", NAVY_BLUE, "white");
 
+        Button btnJasper = createActionBtn("📄 Jasper Payment Report", "#6E9FBC", "white");
+
         btnRefresh.setOnAction(e -> loadAllAnalytics());
         btnPrint.setOnAction(e -> printReport());
 
-        headerBar.getChildren().addAll(titleBox, spacer, btnRefresh, btnPrint);
+        btnJasper.setOnAction(e -> generateJasperPaymentReport());
 
+
+        headerBar.getChildren().addAll(titleBox, spacer, btnRefresh, btnJasper, btnPrint);
         // =====================================================
         // 2. بطاقات المؤشرات الرئيسية (4 KPI Cards)
         // =====================================================
@@ -572,4 +584,61 @@ public class ReportsPanel extends VBox {
         public SimpleStringProperty studentNameProperty() { return studentName; }
         public SimpleStringProperty endDateProperty() { return endDate; }
     }
+    private void generateJasperPaymentReport() {
+
+    try (
+        Connection conn = DBConnection.getConnection();
+        InputStream reportStream =
+                getClass().getResourceAsStream("/reports/payments_report.jrxml")
+    ) {
+
+        if (reportStream == null) {
+            throw new RuntimeException("payments_report.jrxml not found");
+        }
+
+        JasperReport jasperReport =
+                JasperCompileManager.compileReport(reportStream);
+
+        JasperPrint jasperPrint =
+                JasperFillManager.fillReport(
+                        jasperReport,
+                        new java.util.HashMap<>(),
+                        conn
+                );
+
+        File outputFile =
+                new File("UniStay_Payment_Report.pdf");
+
+        JasperExportManager.exportReportToPdfFile(
+                jasperPrint,
+                outputFile.getAbsolutePath()
+        );
+
+        Alert alert = new Alert(
+                Alert.AlertType.INFORMATION,
+                "JasperReport generated successfully:\n"
+                        + outputFile.getAbsolutePath()
+        );
+
+        alert.setHeaderText("Report Created");
+        alert.showAndWait();
+
+        if (Desktop.isDesktopSupported()) {
+            Desktop.getDesktop().open(outputFile);
+        }
+
+    } catch (Exception ex) {
+
+        ex.printStackTrace();
+
+        Alert alert = new Alert(
+                Alert.AlertType.ERROR,
+                "Could not generate JasperReport.\n"
+                        + ex.getMessage()
+        );
+
+        alert.setHeaderText("JasperReport Error");
+        alert.showAndWait();
+    }
+}
 }

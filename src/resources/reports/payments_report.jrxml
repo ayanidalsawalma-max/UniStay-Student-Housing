@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<jasperReport
+    xmlns="http://jasperreports.sourceforge.net/jasperreports"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
+    http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    name="payments_report"
+    pageWidth="842"
+    pageHeight="595"
+    orientation="Landscape"
+    columnWidth="802"
+    leftMargin="20"
+    rightMargin="20"
+    topMargin="20"
+    bottomMargin="20">
+
+    <!-- ============================================= -->
+    <!-- SQL QUERY -->
+    <!-- ============================================= -->
+
+    <queryString>
+        <![CDATA[
+        SELECT
+            p."receiptNumber",
+            p."transactionType",
+            p."amount",
+            p."currency",
+            p."paymentMethod",
+
+            TO_CHAR(
+                p."paymentDate",
+                'YYYY-MM-DD HH24:MI'
+            ) AS "paymentDate",
+
+            p."status",
+
+            COALESCE(
+                s."firstName" || ' ' || s."lastName",
+                o."firstName" || ' ' || o."lastName",
+                '-'
+            ) AS "partyName",
+
+            COALESCE(
+                ta."leaseNumber",
+                ma."agreementNumber",
+                '-'
+            ) AS "contractNumber"
+
+        FROM unistay."PAYMENT_TRANSACTION" p
+
+        LEFT JOIN unistay."TENANCY_AGREEMENT" ta
+            ON p."leaseId" = ta."leaseId"
+
+        LEFT JOIN unistay."STUDENT" s
+            ON ta."studentId" = s."studentId"
+
+        LEFT JOIN unistay."MANAGEMENT_AGREEMENT" ma
+            ON p."agreementId" = ma."agreementId"
+
+        LEFT JOIN unistay."OWNER" o
+            ON ma."ownerSsn" = o."ssn"
+
+        ORDER BY p."paymentDate" DESC
+        ]]>
+    </queryString>
+
+
+    <!-- ============================================= -->
+    <!-- FIELDS -->
+    <!-- ============================================= -->
+
+    <field name="receiptNumber"
+           class="java.lang.String"/>
+
+    <field name="transactionType"
+           class="java.lang.String"/>
+
+    <field name="partyName"
+           class="java.lang.String"/>
+
+    <field name="contractNumber"
+           class="java.lang.String"/>
+
+    <field name="amount"
+           class="java.math.BigDecimal"/>
+
+    <field name="currency"
+           class="java.lang.String"/>
+
+    <field name="paymentMethod"
+           class="java.lang.String"/>
+
+    <field name="paymentDate"
+           class="java.lang.String"/>
+
+    <field name="status"
+           class="java.lang.String"/>
+
+
+    <!-- ============================================= -->
+    <!-- TOTAL AMOUNT -->
+    <!-- ============================================= -->
+
+    <variable name="TotalAmount"
+              class="java.math.BigDecimal"
+              calculation="Sum">
+
+        <variableExpression>
+            <![CDATA[$F{amount}]]>
+        </variableExpression>
+
+    </variable>
+
+
+    <!-- ============================================= -->
+    <!-- REPORT TITLE -->
+    <!-- ============================================= -->
+
+    <title>
+
+        <band height="70">
+
+            <staticText>
+
+                <reportElement
+                    x="0"
+                    y="0"
+                    width="802"
+                    height="35"/>
+
+                <textElement textAlignment="Center">
+
+                    <font
+                        size="22"
+                        isBold="true"/>
+
+                </textElement>
+
+                <text>
+                    <![CDATA[UniStay Payment Transactions Report]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="0"
+                    y="38"
+                    width="802"
+                    height="20"/>
+
+                <textElement textAlignment="Center">
+
+                    <font size="11"/>
+
+                </textElement>
+
+                <text>
+                    <![CDATA[UniStay Student Housing Management System]]>
+                </text>
+
+            </staticText>
+
+        </band>
+
+    </title>
+
+
+    <!-- ============================================= -->
+    <!-- COLUMN HEADERS -->
+    <!-- ============================================= -->
+
+    <columnHeader>
+
+        <band height="32">
+
+
+            <staticText>
+
+                <reportElement
+                    x="0"
+                    y="0"
+                    width="95"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Receipt #]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="95"
+                    y="0"
+                    width="100"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Type]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="195"
+                    y="0"
+                    width="125"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Student / Owner]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="320"
+                    y="0"
+                    width="95"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Contract #]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="415"
+                    y="0"
+                    width="85"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Amount]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="500"
+                    y="0"
+                    width="90"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Method]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="590"
+                    y="0"
+                    width="130"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Date]]>
+                </text>
+
+            </staticText>
+
+
+            <staticText>
+
+                <reportElement
+                    x="720"
+                    y="0"
+                    width="82"
+                    height="25"/>
+
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+
+                <text>
+                    <![CDATA[Status]]>
+                </text>
+
+            </staticText>
+
+
+        </band>
+
+    </columnHeader>
+
+
+    <!-- ============================================= -->
+    <!-- DATA ROWS -->
+    <!-- ============================================= -->
+
+    <detail>
+
+        <band height="30">
+
+
+            <textField>
+
+                <reportElement
+                    x="0"
+                    y="0"
+                    width="95"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{receiptNumber}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="95"
+                    y="0"
+                    width="100"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{transactionType}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="195"
+                    y="0"
+                    width="125"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{partyName}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="320"
+                    y="0"
+                    width="95"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{contractNumber}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="415"
+                    y="0"
+                    width="85"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{amount} + " " + $F{currency}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="500"
+                    y="0"
+                    width="90"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{paymentMethod}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="590"
+                    y="0"
+                    width="130"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{paymentDate}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+            <textField>
+
+                <reportElement
+                    x="720"
+                    y="0"
+                    width="82"
+                    height="25"/>
+
+                <textFieldExpression>
+                    <![CDATA[$F{status}]]>
+                </textFieldExpression>
+
+            </textField>
+
+
+        </band>
+
+    </detail>
+
+
+    <!-- ============================================= -->
+    <!-- REPORT TOTAL -->
+    <!-- ============================================= -->
+
+    <summary>
+    <band height="65">
+
+        <textField>
+            <reportElement
+                x="500"
+                y="15"
+                width="300"
+                height="30"/>
+
+            <textElement textAlignment="Right">
+                <font
+                    size="14"
+                    isBold="true"/>
+            </textElement>
+
+            <textFieldExpression>
+                <![CDATA["Total Amount: " + $V{TotalAmount} + " ILS"]]>
+            </textFieldExpression>
+
+        </textField>
+
+    </band>
+</summary>
+
+
+</jasperReport>
